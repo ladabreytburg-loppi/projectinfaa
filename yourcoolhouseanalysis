@@ -1,0 +1,225 @@
+</head>
+<body>
+<header>
+<div class="logo">YOURSUPERCOOLHOUSEANALYSIS</div>
+
+<nav>
+<a href="#about">О проекте</a>
+<a href="#projects">Архитектура</a>
+<a href="#advantages">Преимущества</a>
+<a href="#contact">Контакты</a>
+</nav>
+
+<a href="#contact" class="header-contact">
+Связаться ↗️
+</a>
+</header>
+
+
+<main>
+
+<section class="hero">
+<div class="hero-label">
+Contemporary living · Architecture · Comfort
+</div>
+
+<h1>
+Пространство,<br>
+в котором <span>начинается</span><br>
+новая жизнь.
+</h1>
+
+<div class="hero-bottom">
+<p class="hero-description">
+Концепция премиальной малоэтажной жилой
+архитектуры. Эстетика, функциональность
+и гармония с окружающей средой.
+</p>
+
+<a href="#projects" class="hero-button">
+Исследовать проект ↗️
+</a>
+</div>
+</section>
+
+
+<div class="hero-image">
+<div class="image-caption">
+Architecture / Residential collection
+</div>
+</div>
+
+
+<section class="intro" id="about">
+
+<div>
+<div class="section-label">
+01 / О концепции
+</div>
+
+<h2>
+Архитектура<br>
+нового образа<br>
+жизни.
+</h2>
+</div>
+
+<div class="intro-text">
+<p>
+Современный жилой дом — это не просто
+пространство для жизни. Это отражение
+индивидуальности, образа мышления
+и стремления к качеству.
+</p>
+<br>
+<p>
+Мы рассматриваем малоэтажную застройку
+как возможность объединить приватность,
+архитектурную выразительность,
+природное окружение и современные
+стандарты комфорта.
+</p>
+</div>
+
+</section>
+
+
+<section class="projects" id="projects">
+
+<div class="projects-heading">
+<div>
+<div class="section-label">
+02 / Архитектурные решения
+</div>
+
+<h2>Коллекция домов</h2>
+</div>
+
+<p>
+Простота форм. Продуманность деталей.
+</p>
+</div>
+
+
+<div class="project-grid">
+
+<article class="project-card">
+<div class="project-image"></div>
+
+<div class="project-info">
+<div>
+<h3>Residence One</h3>
+<p>MODERN ARCHITECTURE</p>
+</div>
+<div class="project-arrow">↗️</div>
+</div>
+</article>
+
+
+<article class="project-card">
+<div class="project-image"></div>
+
+<div class="project-info">
+<div>
+<h3>Residence Two</h3>
+<p>PRIVATE LIVING</p>
+</div>
+<div class="project-arrow">↗️</div>
+</div>
+</article>
+
+</div>
+
+</section>
+
+
+<section class="advantages" id="advantages">
+
+<div class="advantages-header">
+<div class="section-label">
+03 / Наш подход
+</div>
+
+<h2>
+Детали, которые<br>
+формируют качество.
+</h2>
+</div>
+
+
+<div class="advantages-grid">
+
+<article class="advantage">
+<div class="advantage-number">01</div>
+
+<h3>Архитектура</h3>
+
+<p>
+Выразительные формы, гармоничные
+пропорции и актуальные архитектурные
+решения.
+</p>
+</article>
+
+
+<article class="advantage">
+<div class="advantage-number">02</div>
+
+<h3>Приватность</h3>
+
+<p>
+Продуманная организация пространства,
+комфортная среда и внимание
+к личным границам.
+</p>
+</article>
+
+
+<article class="advantage">
+<div class="advantage-number">03</div>
+
+<h3>Комфорт</h3>
+
+<p>
+Функциональные планировки,
+современные решения и внимание
+к повседневным потребностям.
+</p>
+</article>
+
+</div>
+
+</section>
+
+
+<section class="contact" id="contact">
+
+<div>
+<div class="section-label">
+04 / Начало сотрудничества
+</div>
+
+<h2>
+Создайте пространство,
+которое будет вашим.
+</h2>
+</div>
+
+<a href="mailto:hello@example.com"
+class="contact-button">
+Связаться с нами ↗️
+</a>
+
+</section>
+
+</main>
+
+
+<footer>
+<div class="logo">
+YOURSUPERCOOLHOUSEANALYSIS
+</div>
+
+<p>© 2026 All rights reserved.</p>
+
+<p>Architecture · Residential · Design</p>
