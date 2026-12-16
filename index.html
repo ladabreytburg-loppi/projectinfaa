@@ -1,139 +1,936 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Архитектурно-планировочный анализ</title>
-  <style>
-    :root { --accent:#2f6fed; --bg:#f4f6fa; --card:#fff; --text:#1d2733; }
-    * { box-sizing:border-box; margin:0; }
-    body { font-family:"Segoe UI",Arial,sans-serif; background:var(--bg);
-           color:var(--text); padding:32px 16px; }
-    .wrap { max-width:1100px; margin:0 auto; }
-    h1 { font-size:26px; margin-bottom:6px; }
-    .sub { color:#66727f; margin-bottom:24px; }
-    .card { background:var(--card); border-radius:12px; padding:24px;
-            box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:24px; }
-    h2 { font-size:19px; margin-bottom:14px; }
-    table { width:100%; border-collapse:collapse; font-size:14px; }
-    th,td { padding:9px 12px; border-bottom:1px solid #e8ecf1; text-align:left; }
-    th { background:#eef2f8; }
-    th a { color:inherit; text-decoration:none; }
-    tr:hover td { background:#f7fafd; }
-    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
-    .kpi { background:#eef3fd; border-radius:10px; padding:16px; }
-    .kpi b { display:block; font-size:22px; color:var(--accent); }
-    .btn { display:inline-block; background:var(--accent); color:#fff; border:none;
-           border-radius:8px; padding:10px 20px; font-size:15px; cursor:pointer;
-           text-decoration:none; }
-    .btn.grey { background:#5a6674; }
-    input[type=text],input[type=number],input[type=file] { padding:8px;
-           border:1px solid #ccd4de; border-radius:8px; }
-    .viol { color:#c22f2f; }
-    .ok { color:#1e8e3e; }
-    .err { background:#fdecec; color:#c22f2f; border-radius:8px; padding:12px;
-           margin-bottom:16px; }
-    .center { text-align:center; }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;
-               align-items:center; }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>Архитектурно-планировочный анализ</h1>
-    <p class="sub">Загрузите DXF-чертёж — сервис построит экспликацию, ТЭП и баланс площадей</p>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Super Cool House Analysis</title>
 
-    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+<link rel="stylesheet" href="style.css">
 
-    <div class="card">
-      <h2>Загрузка чертежа</h2>
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <p><input type="file" name="file" accept=".dxf" required></p>
-        <p><label>Высота потолка, м: </label>
-           <input type="number" name="height" step="0.1" min="2" max="6"
-                  value="{{ height }}"></p>
-        <p><button class="btn" type="submit">Построить отчёт</button></p>
-      </form>
-    </div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    {% if df %}
-    <div class="card">
-      <h2>Технико-экономические показатели</h2>
-      <div class="kpis">
-        {% for k, v in tep.items %}
-          <div class="kpi"><span>{{ k }}</span><b>{{ v }}</b></div>
-        {% endfor %}
-      </div>
-    </div>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 
-    <div class="card">
-      <h2>Экспликация помещений</h2>
-      <div class="toolbar">
-        <form method="get" style="display:flex;gap:8px;align-items:center;">
-          <input type="text" name="q" value="{{ q }}" placeholder="Поиск по наименованию">
-          <input type="hidden" name="sort" value="{{ sort }}">
-          <input type="hidden" name="asc" value="{% if asc %}1{% else %}0{% endif %}">
-          <button class="btn grey" type="submit">Найти</button>
-        </form>
-        <a class="btn grey" href="/">Сбросить</a>
-        <a class="btn" href="/excel/">Экспорт в Excel</a>
-      </div>
-      <table>
-        <tr>
-          <th><a href="/?q={{ q }}&sort=nomer&asc={% if sort == 'nomer' and asc %}0{% else %}1{% endif %}">№</a></th>
-          <th><a href="/?q={{ q }}&sort=наименование&asc={% if sort == 'наименование' and asc %}0{% else %}1{% endif %}">Наименование</a></th>
-          <th>Слой</th>
-          <th>Тип</th>
-          <th><a href="/?q={{ q }}&sort=площадь&asc={% if sort == 'площадь' and asc %}0{% else %}1{% endif %}">Площадь, м²</a></th>
-          <th>Периметр, м</th>
-        </tr>
-        {% for r in df %}
-          <tr>
-            <td>{{ r.nomer }}</td>
-            <td>{{ r.наименование }}</td>
-            <td>{{ r.слой }}</td>
-            <td>{{ r.тип }}</td>
-            <td>{{ r.площадь }}</td>
-            <td>{{ r.периметр }}</td>
-          </tr>
-        {% endfor %}
-        <tr><td colspan="4"><b>Итого</b></td><td colspan="2"><b>{{ total }}</b></td></tr>
-      </table>
-    </div>
+<!-- HEADER -->
 
-    <div class="card">
-      <h2>Баланс площадей</h2>
-      <table>
-        <tr><th>Тип</th><th>Площадь, м²</th><th>Доля, %</th></tr>
-        {% for b in balance %}
-          <tr><td>{{ b.Тип }}</td><td>{{ b.Площадь }}</td><td>{{ b.Доля }}</td></tr>
-        {% endfor %}
-      </table>
-      {% if pie %}
-      <p class="center"><img src="/media/{{ pie }}" alt="Диаграмма баланса площадей" width="480"></p>
-      {% endif %}
-    </div>
+<header class="header">
 
-    <div class="card">
-      <h2>Проверка нормативов</h2>
-      {% if violations %}
-        <ul>{% for v in violations %}<li class="viol">{{ v }}</li>{% endfor %}</ul>
-      {% else %}
-        <p class="ok">Нарушений не найдено ✔</p>
-      {% endif %}
-    </div>
+    <a href="#" class="brand">
+        <span class="brand-mark">YS</span>
 
-    <div class="card">
-      <h2>Сводная статистика по слоям</h2>
-      <table>
-        <tr><th>Слой</th><th>Объектов</th><th>Суммарная площадь, м²</th></tr>
-        {% for s in layer_stats %}
-          <tr><td>{{ s.Слой }}</td><td>{{ s.Объектов }}</td><td>{{ s.Сумма }}</td></tr>
-        {% endfor %}
-      </table>
-    </div>
-    {% endif %}
-  </div>
-</body>
-</html>
+        <span class="brand-name">
+            YOURSUPERCOOLHOUSE
+            <small>ANALYSIS STUDIO</small>
+        </span>
+    </a>
+
+    <nav class="navigation">
+        <a href="#about">О сервисе</a>
+        <a href="#analysis">Аналитика</a>
+        <a href="#report">Отчёт</a>
+        <a href="#standards">Нормативы</a>
+    </nav>
+
+    <a href="#upload" class="header-button">
+        Начать анализ <span>↗️</span>
+    </a>
+
+</header>
+
+
+<!-- HERO -->
+
+<main>
+
+    <section class="hero" id="about">
+
+        <div class="hero-content">
+
+            <div class="overline">
+                <span class="overline-line"></span>
+                ARCHITECTURAL PLANNING ANALYSIS
+                <span>01 / 04</span>
+            </div>
+
+            <h1>
+                Архитектура<br>
+                начинается с<br>
+                <em>точности.</em>
+            </h1>
+
+            <p class="hero-description">
+                Интеллектуальный анализ архитектурно-планировочных
+                решений одноэтажных домов. От DWG-чертежа
+                до подробного технического отчёта.
+            </p>
+
+            <a href="#upload" class="hero-button">
+                Анализировать проект
+                <span>↗️</span>
+            </a>
+
+            <div class="hero-bottom">
+                <span>DWG / DXF PROCESSING</span>
+                <span>ARCHITECTURAL DATA ANALYSIS</span>
+            </div>
+
+        </div>
+
+
+        <div class="hero-image">
+
+            <img
+                src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85"
+                alt="Современная архитектура премиального дома"
+            >
+
+            <div class="image-label">
+                <span>01</span>
+                <div>
+                    <strong>MODERN RESIDENCE</strong>
+                    <small>CONTEMPORARY ARCHITECTURE</small>
+                </div>
+            </div>
+
+            <div class="image-corner">YSCHA. / 2026</div>
+
+        </div>
+
+    </section>
+
+
+    <!-- INTRODUCTION -->
+
+    <section class="introduction">
+
+        <div class="intro-number">01 — THE CONCEPT</div>
+
+        <div class="intro-content">
+
+            <h2>
+                Пространство,<br>
+                которое можно <em>измерить.</em>
+            </h2>
+
+            <p>
+                Сервис преобразует архитектурный чертёж
+                в структурированную систему данных. Геометрия
+                помещений, площади, функциональное распределение
+                и технические показатели объединяются
+                в единый аналитический отчёт.
+            </p>
+
+        </div>
+
+        <div class="intro-note">
+            <span class="note-symbol">✳️</span>
+            <p>
+                PRECISION<br>
+                IN EVERY<br>
+                SQUARE METER.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- UPLOAD -->
+
+    <section class="upload-section" id="upload">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">02 / PROJECT IMPORT</div>
+                <h2>Работа с чертежом</h2>
+                <p>
+                    Загрузите архитектурный план для последующей обработки.
+                </p>
+            </div>
+
+            <span class="section-index">DWG — DXF</span>
+
+        </div>
+
+
+        <div class="upload-layout">
+
+            <div class="upload-main">
+
+                <div class="upload-box">
+
+                    <input
+                        type="file"
+                        id="file-upload"
+                        accept=".dwg,.dxf"
+>
+
+                    <label for="file-upload">
+
+                        <div class="upload-symbol">↑</div>
+
+                        <h3>Загрузите архитектурный чертёж</h3>
+
+                        <p>
+                            Перетащите файл сюда или
+                            <span>выберите его на устройстве</span>
+                        </p>
+
+                        <div class="upload-formats">
+                            SUPPORTED FORMATS
+                            <strong>DWG</strong>
+                            <strong>DXF</strong>
+                        </div>
+
+                    </label>
+
+                </div>
+
+                <div class="upload-footnote">
+                    <span>01 / IMPORT</span>
+                    <span>02 / CONVERSION</span>
+                    <span>03 / ANALYSIS</span>
+                    <span>04 / REPORT</span>
+                </div>
+
+            </div>
+
+
+            <div class="upload-aside">
+
+                <span class="aside-number">01</span>
+
+                <h3>Геометрия<br>вашего проекта.</h3>
+
+                <p>
+                    Система анализирует замкнутые полилинии
+                    помещений, определяет площади и периметры,
+                    считывает информацию о слоях чертежа.
+                </p>
+
+                <div class="aside-line"></div>
+
+                <div class="aside-detail">
+                    <span>INPUT</span>
+                    <strong>DWG / DXF</strong>
+                </div>
+
+                <div class="aside-detail">
+                    <span>DATA ENGINE</span>
+                    <strong>ezdxf + pandas</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ANALYSIS OVERVIEW -->
+
+    <section class="analysis-section" id="analysis">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">03 / PROJECT OVERVIEW</div>
+                <h2>Показатели объекта</h2>
+                <p>
+                    Основные технико-экономические характеристики.
+                </p>
+            </div>
+
+            <span class="demo-status">
+                DEMO DATA
+            </span>
+
+        </div>
+
+
+        <div class="stats-grid">
+
+            <div class="stat-item">
+
+                <span class="stat-number">01</span>
+
+                <span class="stat-title">ОБЩАЯ ПЛОЩАДЬ</span>
+
+                <div class="stat-value">
+                    86,40 <small>м²</small>
+                </div>
+
+                <div class="stat-description">
+                    Сумма площадей помещений
+                </div>
+
+            </div>
+
+
+            <div class="stat-item">
+
+                <span class="stat-number">02</span>
+
+                <span class="stat-title">ЖИЛАЯ ПЛОЩАДЬ</span>
+
+                <div class="stat-value">
+                    52,80 <small>м²</small>
+                </div>
+
+                <div class="stat-description">
+                    Площадь жилых комнат
+                </div>
+
+            </div>
+
+
+            <div class="stat-item">
+
+                <span class="stat-number">03</span>
+
+                <span class="stat-title">ПЛОЩАДЬ ЗАСТРОЙКИ</span>
+
+                <div class="stat-value">
+                    98,20 <small>м²</small>
+                </div>
+
+                <div class="stat-description">
+                    По контуру здания
+                </div>
+
+            </div>
+
+
+            <div class="stat-item">
+
+                <span class="stat-number">04</span>
+
+                <span class="stat-title">СТРОИТЕЛЬНЫЙ ОБЪЁМ</span>
+
+                <div class="stat-value">
+                    242,00 <small>м³</small>
+                </div>
+
+                <div class="stat-description">
+                    Расчёт по заданной высоте
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FLOOR PLAN -->
+
+    <section class="plan-section">
+
+        <div class="plan-heading">
+
+
+            <div>
+                <div class="overline">04 / SPATIAL STRUCTURE</div>
+                <h2>Архитектура в данных</h2>
+<p>
+                    Геометрическая структура планировочного решения.
+                </p>
+            </div>
+
+            <span class="plan-reference">FLOOR PLAN / 001</span>
+
+        </div>
+
+
+        <div class="plan-layout">
+
+            <div class="plan-visual">
+
+                <div class="plan-top-label">
+                    <span>RESIDENTIAL PLAN</span>
+                    <span>01 : 100</span>
+                </div>
+
+                <svg viewBox="0 0 700 430"
+                     xmlns="http://www.w3.org/2000/svg"
+                     class="floor-drawing">
+
+                    <rect x="30" y="30" width="640" height="370"
+                          fill="none" stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="390" y1="30" x2="390" y2="400"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="30" y1="225" x2="390" y2="225"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="390" y1="185" x2="670" y2="185"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="530" y1="185" x2="530" y2="400"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="390" y1="285" x2="530" y2="285"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <line x1="30" y1="225" x2="390" y2="225"
+                          stroke="#343A36" stroke-width="5"/>
+
+                    <g stroke="#A18B70" stroke-width="3" fill="none">
+                        <line x1="95" y1="30" x2="175" y2="30"/>
+                        <line x1="95" y1="35" x2="175" y2="35"/>
+
+                        <line x1="465" y1="30" x2="565" y2="30"/>
+                        <line x1="465" y1="35" x2="565" y2="35"/>
+
+                        <line x1="30" y1="310" x2="30" y2="365"/>
+                        <line x1="35" y1="310" x2="35" y2="365"/>
+                    </g>
+
+                    <g fill="#77776A" font-family="Manrope" text-anchor="middle">
+
+                        <text x="210" y="115" font-size="15">
+                            ГОСТИНАЯ
+                        </text>
+
+                        <text x="210" y="145" font-size="21"
+                              font-weight="600">
+                            24,80 м²
+                        </text>
+
+                        <text x="210" y="315" font-size="15">
+                            СПАЛЬНЯ
+                        </text>
+
+                        <text x="210" y="345" font-size="21"
+                              font-weight="600">
+                            14,20 м²
+                        </text>
+
+                        <text x="530" y="105" font-size="14">
+                            СПАЛЬНЯ 02
+                        </text>
+
+                        <text x="530" y="135" font-size="19"
+                              font-weight="600">
+                            9,00 м²
+                        </text>
+
+                        <text x="460" y="230" font-size="11">
+                            КУХНЯ
+                        </text>
+
+                        <text x="460" y="255" font-size="17">
+                            15,55 м²
+                        </text>
+
+                        <text x="600" y="275" font-size="11">
+                            САНУЗЕЛ
+                        </text>
+
+                        <text x="600" y="305" font-size="16">
+                            4,80 м²
+                        </text>
+
+                        <text x="460" y="350" font-size="11">
+                            КОРИДОР
+                        </text>
+
+                    </g>
+
+                    <g stroke="#A18B70" stroke-width="1"
+                       fill="none" stroke-dasharray="5 5">
+
+                        <line x1="30" y1="415" x2="670" y2="415"/>
+                        <line x1="20" y1="30" x2="20" y2="400"/>
+
+                    </g>
+
+                </svg>
+
+                <div class="plan-bottom-label">
+                    <span>ARCHITECTURAL GEOMETRY</span>
+<span>SCHEMATIC PREVIEW</span>
+                </div>
+
+            </div>
+
+
+            <div class="plan-info">
+
+                <div class="plan-info-number">001</div>
+
+                <h3>Планировочная<br>структура.</h3>
+
+                <p>
+                    Контуры помещений преобразуются
+                    в структурированные данные с определением
+                    функционального назначения и геометрических
+                    характеристик.
+                </p>
+
+                <div class="plan-data">
+
+                    <div>
+                        <span>Обнаружено помещений</span>
+                        <strong>8</strong>
+                    </div>
+
+                    <div>
+                        <span>Слои чертежа</span>
+                        <strong>4</strong>
+                    </div>
+
+                    <div>
+                        <span>Единицы измерения</span>
+                        <strong>Метры</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- REPORT -->
+
+    <section class="report-section" id="report">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">05 / ARCHITECTURAL REPORT</div>
+                <h2>Экспликация помещений</h2>
+                <p>
+                    Структурированный перечень помещений объекта.
+                </p>
+            </div>
+
+            <button class="export-button" type="button">
+                ↓ EXPORT XLSX
+            </button>
+
+        </div>
+
+
+        <div class="report-card">
+
+            <div class="report-toolbar">
+
+                <div>
+                    <strong>ROOM SCHEDULE</strong>
+                    <span>PROJECT / RESIDENCE 001</span>
+                </div>
+
+                <input
+                    type="search"
+                    class="search-input"
+                    placeholder="Поиск помещения..."
+                >
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>НАИМЕНОВАНИЕ</th>
+                            <th>СЛОЙ</th>
+                            <th>ПЛОЩАДЬ</th>
+                            <th>ПЕРИМЕТР</th>
+                            <th>СТАТУС</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>01</td>
+                            <td>Гостиная</td>
+                            <td>ROOMS</td>
+                            <td>24,80 м²</td>
+                            <td>20,40 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>02</td>
+                            <td>Спальня 01</td>
+                            <td>ROOMS</td>
+                            <td>14,20 м²</td>
+                            <td>15,20 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                        <tr class="attention-row">
+                            <td>03</td>
+                            <td>Спальня 02</td>
+                            <td>ROOMS</td>
+                            <td>9,00 м²</td>
+                            <td>12,00 м</td>
+                            <td><span class="attention">Проверить</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>04</td>
+                            <td>Кухня</td>
+                            <td>KITCHEN</td>
+                            <td>15,55 м²</td>
+                            <td>16,10 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+
+                        <tr>
+                            <td>05</td>
+                            <td>Санузел</td>
+                            <td>BATHROOM</td>
+<td>4,80 м²</td>
+                            <td>8,80 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>06</td>
+                            <td>Коридор</td>
+                            <td>CORRIDOR</td>
+                            <td>10,30 м²</td>
+                            <td>16,40 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>07</td>
+                            <td>Гардеробная</td>
+                            <td>ROOMS</td>
+                            <td>3,25 м²</td>
+                            <td>7,30 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>08</td>
+                            <td>Постирочная</td>
+                            <td>ROOMS</td>
+                            <td>4,50 м²</td>
+                            <td>8,60 м</td>
+                            <td><span class="normal">В норме</span></td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="report-footer">
+                <span>08 SPACES IDENTIFIED</span>
+                <span>TOTAL AREA: 86,40 м²</span>
+                <span>DATA STRUCTURE: PANDAS</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- AREA BALANCE -->
+
+    <section class="balance-section">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">06 / AREA DISTRIBUTION</div>
+                <h2>Баланс площадей</h2>
+                <p>
+                    Функциональное распределение общей площади объекта.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="balance-layout">
+
+            <div class="balance-chart-card">
+
+                <div class="balance-chart">
+
+                    <div class="chart-inner">
+                        <strong>86,40</strong>
+                        <span>ОБЩАЯ ПЛОЩАДЬ</span>
+                    </div>
+
+                </div>
+
+                <div class="chart-caption">
+                    AREA DISTRIBUTION / %
+                </div>
+
+            </div>
+
+
+            <div class="balance-details">
+
+                <div class="balance-row">
+                    <span class="balance-color color-living"></span>
+                    <div class="balance-name">
+                        <strong>Жилые комнаты</strong>
+                        <small>61% от общей площади</small>
+                    </div>
+                    <span class="balance-value">52,80 м²</span>
+                </div>
+
+                <div class="balance-row">
+                    <span class="balance-color color-kitchen"></span>
+                    <div class="balance-name">
+                        <strong>Кухня</strong>
+                        <small>18% от общей площади</small>
+                    </div>
+                    <span class="balance-value">15,55 м²</span>
+                </div>
+
+                <div class="balance-row">
+                    <span class="balance-color color-bath"></span>
+                    <div class="balance-name">
+                        <strong>Санузлы</strong>
+                        <small>9% от общей площади</small>
+                    </div>
+                    <span class="balance-value">4,80 м²</span>
+                </div>
+
+                <div class="balance-row">
+                    <span class="balance-color color-corridor"></span>
+                    <div class="balance-name">
+                        <strong>Коридоры и прочее</strong>
+                        <small>12% от общей площади</small>
+                    </div>
+                    <span class="balance-value">13,25 м²</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- NORMATIVE CHECK -->
+<section class="standards-section" id="standards">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">07 / TECHNICAL CONTROL</div>
+                <h2>Контроль нормативов</h2>
+                <p>
+                    Выявление помещений, требующих дополнительной проверки.
+                </p>
+            </div>
+
+            <span class="issue-count">01 ISSUE FOUND</span>
+
+        </div>
+
+
+        <div class="standards-card">
+
+            <div class="standards-number">01</div>
+
+            <div class="standards-main">
+
+                <span class="warning-label">ТРЕБУЕТ ПРОВЕРКИ</span>
+
+                <h3>Спальня 02</h3>
+
+                <p>
+                    Площадь помещения составляет 9,00 м².
+                    Объект отмечен для проверки по минимальным
+                    требованиям выбранного нормативного набора.
+                </p>
+
+                <div class="standards-meta">
+                    <span>ROOM № 03</span>
+                    <span>ROOMS</span>
+                    <span>9,00 м²</span>
+                </div>
+
+            </div>
+
+            <div class="standards-icon">↗️</div>
+
+        </div>
+
+        <div class="standards-note">
+            Нормативная проверка выполняется по настраиваемым
+            правилам и выбранным учебным нормативам / СП.
+            Демонстрационный результат не является заключением
+            о соответствии строительным требованиям.
+        </div>
+
+    </section>
+
+
+    <!-- LAYER STATISTICS -->
+
+    <section class="layers-section">
+
+        <div class="section-top">
+
+            <div>
+                <div class="overline">08 / LAYER ANALYTICS</div>
+                <h2>Структура слоёв</h2>
+                <p>
+                    Количество объектов и суммарная площадь по слоям.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="layers-table">
+
+            <div class="layer-heading">
+                <span>НАЗВАНИЕ СЛОЯ</span>
+                <span>ОБЪЕКТЫ</span>
+                <span>СУММАРНАЯ ПЛОЩАДЬ</span>
+            </div>
+
+            <div class="layer-entry">
+                <div class="layer-name">
+                    <span class="layer-indicator"></span>
+                    ROOMS
+                </div>
+                <strong>5</strong>
+                <span>55,75 м²</span>
+            </div>
+
+            <div class="layer-entry">
+                <div class="layer-name">
+                    <span class="layer-indicator kitchen-indicator"></span>
+                    KITCHEN
+                </div>
+                <strong>1</strong>
+                <span>15,55 м²</span>
+            </div>
+
+            <div class="layer-entry">
+                <div class="layer-name">
+                    <span class="layer-indicator bath-indicator"></span>
+                    BATHROOM
+                </div>
+                <strong>1</strong>
+                <span>4,80 м²</span>
+            </div>
+
+            <div class="layer-entry">
+                <div class="layer-name">
+                    <span class="layer-indicator corridor-indicator"></span>
+                    CORRIDOR
+                </div>
+                <strong>1</strong>
+                <span>10,30 м²</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TECHNOLOGY -->
+
+    <section class="technology-section">
+
+        <div class="technology-heading">
+            <div class="overline">09 / SYSTEM ARCHITECTURE</div>
+            <h2>Технология<br><em>анализа.</em></h2>
+        </div>
+
+        <div class="technology-grid">
+
+            <div class="technology-item">
+                <span>01</span>
+                <strong>DWG / DXF</strong>
+                <p>Импорт и конвертация архитектурных чертежей.</p>
+            </div>
+
+            <div class="technology-item">
+                <span>02</span>
+                <strong>ezdxf</strong>
+                <p>Чтение геометрии, слоёв и контуров помещений.</p>
+            </div>
+
+
+            <div class="technology-item">
+                <span>03</span>
+                <strong>PANDAS</strong>
+<p>Формирование DataFrame и аналитика площадей.</p>
+            </div>
+
+            <div class="technology-item">
+                <span>04</span>
+                <strong>MATPLOTLIB</strong>
+                <p>Построение диаграмм и визуальных отчётов.</p>
+            </div>
+
+            <div class="technology-item">
+                <span>05</span>
+                <strong>OPENPYXL</strong>
+                <p>Экспорт экспликации и результатов в Excel.</p>
+            </div>
+
+            <div class="technology-item">
+                <span>06</span>
+                <strong>DJANGO</strong>
+                <p>Серверная логика и веб-интерфейс сервиса.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-top">
+
+            <a href="#" class="brand footer-brand">
+                <span class="brand-mark">YS</span>
+
+                <span class="brand-name">
+                    YOURSUPERCOOLHOUSE
+                    <small>ANALYSIS STUDIO</small>
+                </span>
+            </a>
+
+            <span class="footer-description">
+                ARCHITECTURAL PLANNING ANALYSIS
+            </span>
+
+            <a href="#upload" class="footer-link">
+                НАЧАТЬ АНАЛИЗ ↗️
+            </a>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>© 2026 YOURSUPERCOOLHOUSEANALYSIS</span>
+            <span>DESIGNED FOR ARCHITECTURAL PRECISION</span>
+            <span>DWG / DXF ANALYTICS</span>
+        </div>
+
+    </footer>
+
+</main>
