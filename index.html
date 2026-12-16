@@ -1,11 +1,415 @@
-<
-  </head>
-  <body>
-    <header>
-      <div class="logo">YOURSUPERCOOLHOUSEANALYSIS</div>
-      <nav>
-        <a href="#about">О проекте</a>
-        <a href="#projects">Архитектура</a>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+
+    <style>
+        * {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: Arial, Helvetica, sans-serif;
+background: #f5f4f0;
+color: #252923;
+}
+
+a {
+text-decoration: none;
+color: inherit;
+}
+
+/* HEADER */
+
+header {
+width: 100%;
+padding: 27px 7%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid #deded7;
+}
+
+.logo {
+font-size: 19px;
+font-weight: 700;
+letter-spacing: 2px;
+}
+
+nav {
+display: flex;
+gap: 35px;
+font-size: 12px;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+
+nav a {
+transition: opacity 0.3s;
+}
+
+nav a:hover {
+opacity: 0.5;
+}
+
+.header-contact {
+font-size: 12px;
+border-bottom: 1px solid #252923;
+padding-bottom: 5px;
+}
+
+/* HERO */
+
+.hero {
+padding: 90px 7% 65px;
+}
+
+.hero-label {
+font-size: 11px;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: #888b80;
+margin-bottom: 28px;
+}
+
+.hero h1 {
+font-family: Georgia, serif;
+font-size: clamp(43px, 7vw, 91px);
+font-weight: 400;
+line-height: 1.08;
+max-width: 1050px;
+}
+
+.hero h1 span {
+color: #858c78;
+font-style: italic;
+}
+
+.hero-bottom {
+display: flex;
+justify-content: space-between;
+align-items: end;
+margin-top: 45px;
+}
+
+.hero-description {
+font-size: 14px;
+line-height: 1.8;
+color: #777970;
+max-width: 390px;
+}
+
+.hero-button {
+display: inline-block;
+padding: 17px 29px;
+background: #30392e;
+color: white;
+font-size: 11px;
+letter-spacing: 1px;
+text-transform: uppercase;
+transition: 0.3s;
+}
+
+.hero-button:hover {
+background: #68735e;
+}
+
+/* MAIN IMAGE */
+
+.hero-image {
+margin: 0 7%;
+height: 480px;
+background:
+linear-gradient(
+90deg,
+rgba(20, 28, 22, 0.15),
+transparent
+),
+linear-gradient(135deg, #9da395, #596554 50%, #b4b3a5);
+position: relative;
+overflow: hidden;
+}
+
+.image-caption {
+position: absolute;
+bottom: 25px;
+left: 30px;
+color: white;
+font-size: 11px;
+letter-spacing: 2px;
+text-transform: uppercase;
+}
+
+/* INTRODUCTION */
+
+.intro {
+padding: 120px 12%;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 100px;
+align-items: start;
+}
+
+.section-label {
+color: #929486;
+font-size: 11px;
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 25px;
+}
+
+.intro h2,
+.projects h2,
+.advantages h2,
+.contact h2 {
+font-family: Georgia, serif;
+font-size: 47px;
+font-weight: 400;
+line-height: 1.2;
+}
+
+.intro-text {
+font-size: 14px;
+line-height: 2;
+color: #777970;
+padding-top: 45px;
+}
+
+/* PROJECTS */
+
+.projects {
+padding: 90px 7%;
+background: #eaeae3;
+}
+
+.projects-heading {
+display: flex;
+justify-content: space-between;
+align-items: end;
+margin-bottom: 50px;
+}
+
+.projects-heading p {
+font-size: 13px;
+color: #777970;
+}
+
+.project-grid {
+display: grid;
+grid-template-columns: 1.4fr 1fr;
+gap: 25px;
+}
+
+.project-card {
+background: #f5f4f0;
+}
+
+.project-image {
+height: 350px;
+background: linear-gradient(140deg, #b2b5a7, #747d6e);
+}
+
+.project-card:nth-child(2) .project-image {
+background: linear-gradient(140deg, #c5c0b1, #8d9485);
+}
+
+.project-info {
+padding: 25px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.project-info h3 {
+font-family: Georgia, serif;
+font-size: 23px;
+font-weight: 400;
+margin-bottom: 9px;
+}
+
+.project-info p {
+font-size: 11px;
+color: #85877d;
+letter-spacing: 1px;
+}
+
+.project-arrow {
+font-size: 25px;
+}
+
+/* ADVANTAGES */
+
+.advantages {
+padding: 120px 7%;
+}
+
+.advantages-header {
+max-width: 700px;
+margin-bottom: 65px;
+}
+
+.advantages-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 50px;
+}
+
+.advantage {
+border-top: 1px solid #c9c9c0;
+padding-top: 25px;
+}
+
+.advantage-number {
+font-family: Georgia, serif;
+font-size: 35px;
+color: #8a927e;
+margin-bottom: 25px;
+}
+
+.advantage h3 {
+font-family: Georgia, serif;
+font-size: 23px;
+font-weight: 400;
+margin-bottom: 15px;
+}
+
+.advantage p {
+color: #777970;
+font-size: 13px;
+line-height: 1.9;
+}
+
+/* CONTACT */
+
+.contact {
+background: #30392e;
+color: #f5f4f0;
+padding: 100px 10%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 50px;
+}
+
+.contact .section-label {
+color: #b6b9ad;
+}
+
+.contact h2 {
+max-width: 600px;
+}
+
+.contact-button {
+border: 1px solid #aeb4a5;
+padding: 19px 30px;
+white-space: nowrap;
+font-size: 11px;
+letter-spacing: 1px;
+text-transform: uppercase;
+transition: 0.3s;
+}
+
+.contact-button:hover {
+background: #f5f4f0;
+color: #30392e;
+}
+
+/* FOOTER */
+
+footer {
+padding: 35px 7%;
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 11px;
+color: #777970;
+}
+
+footer .logo {
+color: #252923;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+header {
+flex-wrap: wrap;
+gap: 20px;
+}
+
+nav {
+order: 3;
+width: 100%;
+flex-wrap: wrap;
+gap: 17px;
+}
+
+.hero {
+padding-top: 65px;
+}
+
+.hero-bottom {
+flex-direction: column;
+align-items: start;
+gap: 25px;
+}
+
+.hero-image {
+height: 300px;
+}
+
+.intro {
+grid-template-columns: 1fr;
+gap: 15px;
+padding: 75px 7%;
+}
+
+.intro-text {
+padding-top: 10px;
+}
+
+.projects-heading {
+flex-direction: column;
+align-items: start;
+gap: 20px;
+}
+
+.project-grid {
+grid-template-columns: 1fr;
+}
+
+.project-image {
+height: 270px;
+}
+
+.advantages-grid {
+grid-template-columns: 1fr;
+gap: 35px;
+}
+
+.contact {
+flex-direction: column;
+align-items: start;
+padding: 75px 7%;
+}
+
+footer {
+flex-direction: column;
+gap: 20px;
+text-align: center;
+}
+}
+    </style>
+</head>
+<body>
+<header>
+<div class="logo">YOURSUPERCOOLHOUSEANALYSIS</div>
+
+<nav>
+<a href="#about">О проекте</a>
+<a href="#projects">Архитектура</a>
 <a href="#advantages">Преимущества</a>
 <a href="#contact">Контакты</a>
 </nav>
@@ -223,3 +627,6 @@ YOURSUPERCOOLHOUSEANALYSIS
 <p>© 2026 All rights reserved.</p>
 
 <p>Architecture · Residential · Design</p>
+</footer>
+</body>
+</html>
