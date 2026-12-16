@@ -81,7 +81,7 @@
       </div>
       <table>
         <tr>
-          <th><a href="/?q={{ q }}&sort=№&asc={% if sort == '№' and asc %}0{% else %}1{% endif %}">№</a></th>
+          <th><a href="/?q={{ q }}&sort=nomer&asc={% if sort == 'nomer' and asc %}0{% else %}1{% endif %}">№</a></th>
           <th><a href="/?q={{ q }}&sort=наименование&asc={% if sort == 'наименование' and asc %}0{% else %}1{% endif %}">Наименование</a></th>
           <th>Слой</th>
           <th>Тип</th>
@@ -90,7 +90,7 @@
         </tr>
         {% for r in df %}
           <tr>
-            <td>{{ r.№ }}</td>
+            <td>{{ r.nomer }}</td>
             <td>{{ r.наименование }}</td>
             <td>{{ r.слой }}</td>
             <td>{{ r.тип }}</td>
